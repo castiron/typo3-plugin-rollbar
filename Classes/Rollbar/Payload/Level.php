@@ -29,6 +29,7 @@ class Level extends \Rollbar\Payload\Level {
      */
     protected static function levelMappings() {
         return [
+            E_ERROR => 'error',
             E_WARNING => 'warning',
             E_NOTICE => 'info',
             E_USER_ERROR => 'error',
