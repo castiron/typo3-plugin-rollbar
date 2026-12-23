@@ -11,9 +11,9 @@ use TYPO3\CMS\Core\Error\ExceptionHandlerInterface;
  */
 class ExceptionHandler extends DebugExceptionHandler implements ExceptionHandlerInterface {
     /**
-     * @param \Exception $exception
+     * @param \Throwable $exception
      */
-    public function handleException(\Exception $exception) {
+    public function handleException(\Throwable $exception) {
         if ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['rollbar']['set_exception_handler']) {
             Rollbar::log(Level::ERROR, $exception);
         }
