@@ -25,12 +25,35 @@ class Level extends \Rollbar\Payload\Level {
      * @param int $phpErrorLevelNumber
      * @return bool
      */
-    public static function isReported($phpErrorLevelNumber) {
-        return !in_array(
-            $phpErrorLevelNumber,
-            [E_DEPRECATED, E_USER_DEPRECATED, E_NOTICE, E_USER_NOTICE],
-            true
-        );
+    public static function isReported($phpErrorLevelNumber, $errorMessage = '') {
+        if (in_array($phpErrorLevelNumber, [E_DEPRECATED, E_USER_DEPRECATED, E_NOTICE, E_USER_NOTICE], true)) {
+            return false;
+        }
+        return !($phpErrorLevelNumber === E_WARNING && static::wasNoticeBeforePhp8($errorMessage));
+    }
+
+    /**
+     * PHP 8 raised these from E_NOTICE to E_WARNING. TYPO3 9.5 core triggers them
+     * thousands of times per page (menus, typolinks), and building a Rollbar report
+     * for each one, backtrace included, costs most of a page's render time.
+     *
+     * @param string $errorMessage
+     * @return bool
+     */
+    protected static function wasNoticeBeforePhp8($errorMessage) {
+        foreach ([
+            'Undefined array key ',
+            'Undefined variable $',
+            'Undefined property: ',
+            'Uninitialized string offset ',
+            'Trying to access array offset on ',
+            'Attempt to read property ',
+        ] as $prefix) {
+            if (strncmp($errorMessage, $prefix, strlen($prefix)) === 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
