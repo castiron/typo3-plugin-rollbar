@@ -19,7 +19,7 @@ class ErrorHandler extends Typo3ErrorHandler implements ErrorHandlerInterface {
      * @throws \TYPO3\CMS\Core\Error\Exception
      */
     public function handleError($errorLevel, $errorMessage, $errorFile, $errorLine) {
-        if ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['rollbar']['set_error_handler']) {
+        if ($GLOBALS['TYPO3_CONF_VARS']['EXTCONF']['rollbar']['set_error_handler'] && Level::isReported($errorLevel)) {
             Rollbar::log(Level::fromPhpErrorLevel($errorLevel), $errorMessage);
         }
 

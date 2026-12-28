@@ -18,6 +18,22 @@ class Level extends \Rollbar\Payload\Level {
     }
 
     /**
+     * Whether a PHP error of this level is sent to Rollbar. Deprecations and notices
+     * are not: TYPO3 9.5 on PHP 8 raises them on every request, and each report is
+     * an HTTP request to Rollbar. TYPO3 still logs them.
+     *
+     * @param int $phpErrorLevelNumber
+     * @return bool
+     */
+    public static function isReported($phpErrorLevelNumber) {
+        return !in_array(
+            $phpErrorLevelNumber,
+            [E_DEPRECATED, E_USER_DEPRECATED, E_NOTICE, E_USER_NOTICE],
+            true
+        );
+    }
+
+    /**
      * E_STRICT is not listed: PHP 8 never raises it, and PHP 8.4 deprecates the constant.
      *
      * @return array<int, string>
