@@ -7,36 +7,31 @@
 class Level extends \Rollbar\Payload\Level {
 
     /**
-     * @param $phpErrorLevelNumber
-     * @return null
+     * Maps a PHP error level to a Rollbar level name. rollbar/rollbar 4 refuses a
+     * null level, so a PHP level without a mapping is reported as an error.
+     *
+     * @param int $phpErrorLevelNumber
+     * @return string
      */
     public static function fromPhpErrorLevel($phpErrorLevelNumber) {
-        $rollbarLevelName = static::phpLevelToRollbarLevelName($phpErrorLevelNumber);
-        return $rollbarLevelName ?: null;
+        return static::levelMappings()[$phpErrorLevelNumber] ?? static::ERROR;
     }
 
     /**
-     * @param $level
-     * @return string|null
-     */
-    protected static function phpLevelToRollbarLevelName($level) {
-        $mappings = static::levelMappings();
-        return $mappings[$level] ?: null;
-    }
-
-    /**
-     * @return array
+     * E_STRICT is not listed: PHP 8 never raises it, and PHP 8.4 deprecates the constant.
+     *
+     * @return array<int, string>
      */
     protected static function levelMappings() {
         return [
-            E_WARNING => 'warning',
-            E_NOTICE => 'info',
-            E_USER_ERROR => 'error',
-            E_USER_WARNING => 'warning',
-            E_USER_NOTICE => 'info',
-            E_STRICT => 'info',
-            E_RECOVERABLE_ERROR => 'error',
-            E_DEPRECATED => 'notice',
+            E_WARNING => static::WARNING,
+            E_NOTICE => static::INFO,
+            E_USER_ERROR => static::ERROR,
+            E_USER_WARNING => static::WARNING,
+            E_USER_NOTICE => static::INFO,
+            E_RECOVERABLE_ERROR => static::ERROR,
+            E_DEPRECATED => static::NOTICE,
+            E_USER_DEPRECATED => static::NOTICE,
         ];
     }
 }
